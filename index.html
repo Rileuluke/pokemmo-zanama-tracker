@@ -41,6 +41,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .out.neg{background:#2a1015;border-color:#ff3b5799}.out.neg b{color:#fca5a5}.out.pos b{color:#86efac}
 .empty{padding:14px;border:1px dashed var(--border);border-radius:10px;color:var(--muted)}
 .status{font-size:.85rem;color:var(--muted)}
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:6px}
+.tbl td,.tbl th{padding:6px 4px;border-bottom:1px solid var(--border);text-align:left}
+.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
 </style></head><body><div class="wrap">
 <h1>PokeMMO Zanama Tracker</h1>
 <p class="lede">Temporizadores de riego y cosecha, y calculadora de semillas. Tus datos se guardan en este navegador.</p>
@@ -64,13 +67,15 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div class="panel" id="ps_">
 <div class="card"><label class="field">Personajes (156 parcelas c/u)<input type="number" id="chars" min="1" value="1"></label><p class="muted" id="plots"></p></div>
 <div class="card" id="picante"><h2><span class="tag t-p">Picante</span> Semillas picantes</h2>
-<div class="row5"><label class="field"># Simples<input type="number" id="ps" value="495" min="0"></label>
-<div class="out" id="po1"></div></div>
-<p class="muted">Reserva 3 picantes simples por parcela para replantar. Las Muy Picantes que coseches se guardan todas para las Zanamas.</p></div>
+<div class="row5"><label class="field"># Simples<input type="number" id="ps" value="478" min="0"></label><label class="field"># Muy<input type="number" id="pm" value="205" min="0"></label><div class="out" id="po1"></div></div>
+<table class="tbl" id="ptbl"></table>
+<p class="muted">Los Muy Picantes se guardan todos para las Zanamas. Con los Muy sobrantes se plantan los espacios libres (3 simples por espacio), y el resto de simples queda para vender.</p></div>
 <div class="card" id="dulamar"><h2><span class="tag t-d">Dulce</span> <span class="tag t-a">Amarga</span> Muy y simples</h2>
-<h3><span class="tag t-d">Dulce</span></h3><div class="row5"><label class="field"># Simples<input type="number" id="ds" value="487" min="0"></label><label class="field"># Muy<input type="number" id="dm" value="218" min="0"></label><div class="out" id="do1"></div><div class="out" id="do2"></div></div>
-<h3><span class="tag t-a">Amarga</span></h3><div class="row5"><label class="field"># Simples<input type="number" id="as" value="487" min="0"></label><label class="field"># Muy<input type="number" id="am" value="218" min="0"></label><div class="out" id="ao1"></div><div class="out" id="ao2"></div></div>
-<p class="muted" id="dnote"></p></div>
+<h3><span class="tag t-d">Dulce</span></h3><div class="row5"><label class="field"># Simples<input type="number" id="ds" value="450" min="0"></label><label class="field"># Muy<input type="number" id="dm" value="789" min="0"></label><div class="out" id="do1"></div><div class="out" id="do2"></div></div>
+<table class="tbl" id="dtbl"></table>
+<h3><span class="tag t-a">Amarga</span></h3><div class="row5"><label class="field"># Simples<input type="number" id="as" value="450" min="0"></label><label class="field"># Muy<input type="number" id="am" value="789" min="0"></label><div class="out" id="ao1"></div><div class="out" id="ao2"></div></div>
+<table class="tbl" id="atbl"></table>
+<p class="muted">Simples sobrantes: se restan 156 para replantar y 156 para las Zanamas. Muy sobrantes: se restan 156 para replantar.</p></div>
 </div>
 </div>
 
@@ -123,16 +128,22 @@ g('tlist').onclick=e=>{const a=e.target.closest('button');if(!a||a.disabled)retu
 now();tick();setInterval(tick,1000);
 })();
 // ===== Semillas =====
-const n=i=>Math.max(0,parseFloat(g(i).value)||0),f=x=>x.toLocaleString('es-MX');
-function put(id,label,v){const e=g(id);e.className='out '+(v<0?'neg':'pos');e.innerHTML='<span>'+label+(v<0?' (FALTAN)':'')+'</span><b>'+(v>0?'+':'')+f(v)+'</b>'}
+const n=i=>Math.max(0,parseFloat(g(i).value)||0),f=x=>x.toLocaleString('es-MX'),sg=x=>(x>0?'+':'')+f(x);
+function put(id,label,v,extra){const e=g(id);e.className='out '+(v<0?'neg':'pos');e.innerHTML='<span>'+label+(v<0?' (FALTAN)':'')+(extra?' · '+extra:'')+'</span><b>'+sg(v)+'</b>'}
+function tbl(id,rows){g(id).innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td class="n">'+f(r[1])+'</td></tr>').join('')}
 function calc(){
  const c=Math.max(1,n('chars')),P=156*c;
- g('plots').textContent=f(P)+' parcelas · reserva replantar Dulce/Amarga: '+f(P)+' Muy + '+f(P)+' simples · Zanamas: '+f(P)+' simples';
- put('po1','# Simple sobrante',n('ps')-468*c);
- [['d','ds','dm'],['a','as','am']].forEach(([k,s,m])=>{put(k+'o1','# Simple sobrante',n(s)-2*P);put(k+'o2','# Muy sobrante',n(m)-P)});
- g('dnote').textContent='Simples: se restan '+f(P)+' para replantar y '+f(P)+' para las Zanamas. Muy: se restan '+f(P)+' para replantar.';
+ // Picante
+ const muySob=Math.max(0,n('pm')-P),espacios=Math.max(0,P-muySob),plantar=espacios*3,simSob=Math.max(0,n('ps')-muySob),sobrante=simSob-plantar;
+ put('po1','# Simple sobrante',sobrante);
+ tbl('ptbl',[['# Simples',n('ps')],['# Muy',n('pm')],['MUY Sobrante',n('pm')-P],['Espacios Sobrantes',espacios],['SIMPLES Sobrante',simSob],['SIMPLES para Plantar (3 por espacio)',plantar]]);
+ // Dulce y Amarga
+ [['d','ds','dm'],['a','as','am']].forEach(([k,s,m])=>{const ss=Math.max(0,n(s)-P),ms=Math.max(0,n(m)-P);
+  put(k+'o1','# Simple sobrante',ss-P);put(k+'o2','# Muy sobrante',ms);
+  tbl(k+'tbl',[['# Simples',n(s)],['# Muy',n(m)],['SIMPLES Sobrante (Simples − 156×personajes)',ss],['MUY Sobrante (Muy − 156×personajes)',ms]])});
+ g('plots').textContent='Base: 156 parcelas por personaje · '+f(P)+' parcelas ahora';
 }
-const CK=['chars','ps','ds','dm','as','am'];
+const CK=['chars','ps','pm','ds','dm','as','am'];
 if(lsOk){try{const o=JSON.parse(localStorage.getItem('zt_calc')||'{}');CK.forEach(k=>{if(o[k]!==undefined)g(k).value=o[k]})}catch(e){}}
 function saveCalc(){if(!lsOk)return;const o={};CK.forEach(k=>o[k]=g(k).value);try{localStorage.setItem('zt_calc',JSON.stringify(o));st('Guardado '+new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}))}catch(e){st('No se pudo guardar')}}
 CK.forEach(k=>g(k).addEventListener('input',()=>{calc();saveCalc()}));calc();
