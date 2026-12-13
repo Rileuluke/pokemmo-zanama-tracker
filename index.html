@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PokeMMO Zanama Tracker</title>
+<style>
+*{box-sizing:border-box}
+:root{--surface:#15161d;--text:#eef0f5;--muted:#a3a8ba;--border:#2c2f3d;--neon:#ff3b57}
+body{margin:0;padding:14px;color:var(--text);font:15px/1.45 system-ui,sans-serif;background:#050507 linear-gradient(180deg,#fff 0,#e4e5ea 90px,#6b6d78 320px,#16171e 640px,#050507 100%) no-repeat;min-height:100vh}
+.wrap{max-width:1000px;margin:auto}
+h1{margin:4px 0;font-size:1.6rem;color:#14151b;display:flex;align-items:center;gap:12px}
+h1::before{content:'';flex:none;width:38px;height:38px;border-radius:50%;border:3px solid #14151b;background:radial-gradient(circle,#fff 0 5px,#14151b 5.5px 8px,transparent 8.5px),linear-gradient(180deg,#ff3b57 0 46%,#14151b 46% 54%,#fff 54%);box-shadow:0 0 14px #ff3b57aa}
+h2{font-size:1.1rem;margin:0 0 10px}h3{font-size:.95rem;margin:12px 0 6px}
+.lede{color:#2b2d38;margin:0 0 14px}
+.muted{color:var(--muted)}small{color:var(--muted)}
+.card{position:relative;background:linear-gradient(180deg,#1b1c25,#13141b);border:1px solid var(--border);border-top:4px solid var(--neon);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 6px 22px #0009,0 0 18px #ff3b5722}
+.card::after{content:'';position:absolute;top:-13px;right:18px;width:22px;height:22px;border-radius:50%;border:2px solid #0b0b10;background:radial-gradient(circle,#fff 0 3px,#0b0b10 3.5px 5px,transparent 5.5px),linear-gradient(180deg,#ff3b57 0 46%,#0b0b10 46% 54%,#f2f2f5 54%);box-shadow:0 0 10px #ff3b5788}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.row5{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:end}
+label.field{display:block;font-size:.8rem;color:var(--muted)}
+input,select{width:100%;margin-top:3px;padding:10px;border-radius:10px;border:1px solid #343848;background:#0e0f15;color:var(--text);font-size:1rem}
+input:focus,select:focus{outline:none;border-color:var(--neon);box-shadow:0 0 0 3px #ff3b5733}
+button{padding:10px 14px;border-radius:10px;border:1px solid #343848;background:#232735;color:var(--text);font-weight:600;font-size:.95rem;cursor:pointer}
+button.primary{background:linear-gradient(180deg,#ff4d66,#d81e3c);border:0;color:#fff;box-shadow:0 0 14px #ff3b5766}
+button.danger{border-color:#ff3b5777;color:#fca5a5}
+button:disabled{opacity:.4;cursor:not-allowed}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;border-radius:999px;border:1px solid #ff3b5766;background:#15161d;padding:12px}
+.tabs button.on{background:linear-gradient(180deg,#ff4d66,#d81e3c);color:#fff;box-shadow:0 0 14px #ff3b5788}
+.panel{display:none}.panel.on{display:block}
+.tag{display:inline-block;padding:2px 11px;border-radius:99px;font-size:.78rem;font-weight:700;color:#0c0c10}
+.t-p{background:#f06a6a}.t-d{background:#f08bbd}.t-a{background:#5fd08a}.t-z{background:linear-gradient(90deg,#b98af0,#f0cf6a)}
+.tbar{height:14px;background:#0b0c11;border:1px solid var(--border);border-radius:99px;position:relative;overflow:hidden;margin:8px 0}
+.tbar>div{height:100%;background:linear-gradient(90deg,#ff3b57,#ffd0d6);box-shadow:0 0 10px #ff3b5788}
+.tbar>i{position:absolute;top:0;bottom:0;width:2px;background:#fff9}
+.tst{padding:8px 10px;border-radius:8px;background:#232735;margin:6px 0}
+.tst.alert{background:#4a3a05;color:#fbbf24;animation:pl 1s infinite}
+.tst.danger{background:#4a1519;color:#fca5a5;animation:pl 1s infinite}
+.tst.good{background:#0f3a1f;color:#86efac}
+@keyframes pl{50%{opacity:.6}}
+.tt{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+.out{background:#10241a;border:1px solid #2f6b4488;border-radius:10px;padding:10px}
+.out b{display:block;font-size:1.6rem;font-variant-numeric:tabular-nums}.out span{font-size:.8rem;color:var(--muted)}
+.out.neg{background:#2a1015;border-color:#ff3b5799}.out.neg b{color:#fca5a5}.out.pos b{color:#86efac}
+.empty{padding:14px;border:1px dashed var(--border);border-radius:10px;color:var(--muted)}
+.status{font-size:.85rem;color:var(--muted)}
+</style></head><body><div class="wrap">
+<h1>PokeMMO Zanama Tracker</h1>
+<p class="lede">Temporizadores de riego y cosecha, y calculadora de semillas. Tus datos se guardan en este navegador.</p>
+
+<div class="card" id="backup"><div class="row"><b>💾 Datos y respaldo</b><span class="status" id="bkst"></span></div>
+<div class="row" style="margin-top:8px;justify-content:flex-start"><button id="bkx">⬇ Exportar respaldo</button><button id="bki">⬆ Importar respaldo</button><input type="file" id="bkf" accept=".json,application/json" hidden></div>
+<p class="muted" id="bknote">Lotes, riegos y valores de la calculadora se guardan solos. Cada persona que abra esta página tiene sus propios datos, guardados en su navegador.</p></div>
+
+<div class="tabs"><button id="tb-t" class="on">⏱ Temporizadores</button><button id="tb-s">🧮 Semillas</button></div>
+
+<div class="panel on" id="pt">
+<div class="card" id="newbatch"><h2>Nuevo lote</h2>
+<div class="row5">
+<label class="field">Personaje / lote<input id="tn" placeholder="Personaje 1"></label>
+<label class="field">Baya<select id="tt"><option value="zreza">Zreza (Picante · 16h)</option><option value="meloc">Meloc (Dulce · 16h)</option><option value="safre">Safre (Amarga · 16h)</option><option value="zanama">Zanama / Leppa (20h)</option></select></label>
+<label class="field">Hora de plantado<input type="datetime-local" id="tp"></label></div>
+<div class="row" style="margin-top:10px;justify-content:flex-start"><button id="tnow">Ahora</button><button class="primary" id="tadd">+ Iniciar lote</button><button id="tsnd">🔔 Sonido: ON</button></div>
+<p class="muted">16h: 1 riego entre las 4h y 7h. Zanama 20h: riego 1 antes de 7h de plantada, riego 2 antes de 12h desde el primero. Al madurar tienes 7h para cosechar (desde la hora 6 ya hay riesgo). Deja la pestaña abierta para oír las alertas.</p></div>
+<div id="tlist"></div></div>
+
+<div class="panel" id="ps_">
+<div class="card"><label class="field">Personajes (156 parcelas c/u)<input type="number" id="chars" min="1" value="1"></label><p class="muted" id="plots"></p></div>
+<div class="card" id="picante"><h2><span class="tag t-p">Picante</span> Muy Picantes y Picantes</h2>
+<div class="row5"><label class="field"># Simples<input type="number" id="ps" value="495" min="0"></label><label class="field"># Muy<input type="number" id="pm" value="223" min="0"></label>
+<div class="out" id="po1"></div><div class="out" id="po2"></div></div><p class="muted" id="pnote"></p></div>
+<div class="card" id="dulamar"><h2><span class="tag t-d">Dulce</span> <span class="tag t-a">Amarga</span> Muy y simples</h2>
+<h3><span class="tag t-d">Dulce</span></h3><div class="row5"><label class="field"># Simples<input type="number" id="ds" value="487" min="0"></label><label class="field"># Muy<input type="number" id="dm" value="218" min="0"></label><div class="out" id="do1"></div><div class="out" id="do2"></div></div>
+<h3><span class="tag t-a">Amarga</span></h3><div class="row5"><label class="field"># Simples<input type="number" id="as" value="487" min="0"></label><label class="field"># Muy<input type="number" id="am" value="218" min="0"></label><div class="out" id="ao1"></div><div class="out" id="ao2"></div></div>
+<p class="muted" id="dnote"></p></div>
+</div>
+</div>
+
+<script>
+const g=i=>document.getElementById(i);
+let lsOk=false;try{localStorage.setItem('__t','1');localStorage.removeItem('__t');lsOk=true}catch(e){}
+const st=m=>{g('bkst').textContent=m};
+// Pestañas
+function tab(t){g('pt').classList.toggle('on',t);g('ps_').classList.toggle('on',!t);g('tb-t').classList.toggle('on',t);g('tb-s').classList.toggle('on',!t)}
+g('tb-t').onclick=()=>tab(true);g('tb-s').onclick=()=>tab(false);
+// ===== Temporizadores =====
+(function(){
+const H=36e5,WILT=7*H,RISK=6*H;
+const TY={zreza:['Zreza','t-p',16],meloc:['Meloc','t-d',16],safre:['Safre','t-a',16],zanama:['Zanama','t-z',20]};
+let S={b:[],snd:true};try{S=JSON.parse(localStorage.getItem('zt')||'')||S}catch(e){}
+const sv=()=>{if(lsOk)try{localStorage.setItem('zt',JSON.stringify(S))}catch(e){}};
+const p2=x=>String(x).padStart(2,'0');
+const fm=ms=>{const s=Math.floor(Math.abs(ms)/1000);return(ms<0?'-':'')+p2(Math.floor(s/3600))+':'+p2(Math.floor(s%3600/60))+':'+p2(s%60)};
+const fd=t=>new Date(t).toLocaleString('es-MX',{weekday:'short',hour:'2-digit',minute:'2-digit'});
+function now(){const d=new Date();d.setSeconds(0,0);g('tp').value=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d.getHours())+':'+p2(d.getMinutes())}
+function info(b,t){
+ const T=TY[b.t],z=b.t=='zanama',need=z?2:1,w=b.w,mat=b.p+T[2]*H,wil=mat+WILT,r={mat,pct:Math.min(100,(t-b.p)/(T[2]*H)*100)};
+ if(b.done)return{...r,ph:'done',cls:'good',msg:'✅ Cosechado',lab:'',cnt:''};
+ if(t>=wil)return{...r,ph:'wilt',cls:'danger',msg:'🥀 Marchita: ya pierdes bayas/semillas. ¡Cosecha ya!',lab:'Tiempo desde que se marchitó',cnt:fm(t-wil)};
+ if(t>=mat)return{...r,ph:t>=mat+RISK?'risk':'harv',cls:'alert',msg:t>=mat+RISK?'⚠️ ¡Cosecha ya! Empieza el riesgo de perder bayas':'🧺 ¡Lista para cosechar!',lab:'Tiempo restante antes de marchitarse',cnt:fm(wil-t)};
+ if(w.length>=need)return{...r,ph:'grow',cls:'good',msg:z?'💧💧 Riegos completos':'💧 Riego completado',lab:'Madura en',cnt:fm(mat-t)};
+ let open,dl;if(!z){open=b.p+4*H;dl=b.p+7*H}else if(!w.length){open=b.p;dl=b.p+7*H}else{open=w[0];dl=w[0]+12*H}
+ const lb=z?'riego '+(w.length+1)+'/2':'riego';
+ if(t<open)return{...r,ph:'w0',cls:'',msg:'Ventana de '+lb+' abre a las '+fd(open),lab:'Abre en',cnt:fm(open-t)};
+ if(t>=dl)return{...r,ph:'late'+w.length,cls:'danger',msg:'⚠️ '+lb+' tardío: riega ya',lab:'Retraso',cnt:fm(t-dl)};
+ const u=!z||dl-t<=H;
+ return{...r,ph:u?'water'+w.length:'ok'+w.length,cls:u?'alert':'',msg:u?'💧 ¡REGAR AHORA ('+lb+')! Límite '+fd(dl):'Próximo '+lb+' antes de '+fd(dl),lab:'Riego obligatorio en',cnt:fm(dl-t)};
+}
+function render(){const t=Date.now();g('tlist').innerHTML=S.b.length?S.b.map(b=>{const T=TY[b.t],r=info(b,t),z=b.t=='zanama',need=z?2:1;
+ return `<div class="card"><div class="row"><div><b>${b.n.replace(/</g,'&lt;')}</b> <span class="tag ${T[1]}">${T[0]}</span> <span class="muted">${T[2]}h</span></div><span class="muted">Plantado ${fd(b.p)} · riegos ${b.w.length}/${need}</span></div>
+ <div class="tbar"><div style="width:${r.pct}%"></div>${z?'<i style="left:35%"></i>':'<i style="left:25%"></i><i style="left:43.75%"></i>'}</div>
+ <div class="tst ${r.cls}">${r.msg}</div>
+ <div class="row"><div><small>${r.lab}</small><div class="tt">${r.cnt}</div></div><div><small>Madura</small><div>${fd(r.mat)}</div></div></div>
+ <div class="row" style="margin-top:8px;justify-content:flex-start"><button class="primary" data-a="w" data-i="${b.i}" ${b.w.length>=need||b.done?'disabled':''}>💧 Registrar riego</button><button data-a="h" data-i="${b.i}" ${b.done?'disabled':''}>🧺 Cosechado</button><button data-a="r" data-i="${b.i}">🌱 Replantar ahora</button><button class="danger" data-a="d" data-i="${b.i}">🗑</button></div></div>`}).join(''):'<p class="empty">Sin lotes. Crea uno arriba.</p>'}
+let ac;function beep(ph){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const n=ph=='wilt'?4:ph=='harv'?3:2;for(let i=0;i<n;i++){const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=ph=='harv'?880:660;o.connect(v);v.connect(ac.destination);const s=ac.currentTime+i*.3;v.gain.setValueAtTime(.2,s);v.gain.exponentialRampToValueAtTime(.001,s+.25);o.start(s);o.stop(s+.25)}}catch(e){}}
+function tick(){const t=Date.now();let ch=false;S.b.forEach(b=>{const ph=info(b,t).ph;if(ph!==b.ph){ch=true;if(b.ph!==undefined&&S.snd&&/^(water|harv|risk|wilt|late)/.test(ph))beep(ph);b.ph=ph}});if(ch)sv();render()}
+g('tadd').onclick=()=>{const v=g('tp').value;if(!v)return;S.b.push({i:Date.now(),n:g('tn').value||'Lote '+(S.b.length+1),t:g('tt').value,p:new Date(v).getTime(),w:[],done:false});g('tn').value='';sv();tick()};
+g('tnow').onclick=now;
+g('tsnd').onclick=()=>{S.snd=!S.snd;g('tsnd').textContent='🔔 Sonido: '+(S.snd?'ON':'OFF');sv();if(S.snd)beep('harv')};
+g('tsnd').textContent='🔔 Sonido: '+(S.snd?'ON':'OFF');
+g('tlist').onclick=e=>{const a=e.target.closest('button');if(!a||a.disabled)return;const b=S.b.find(x=>x.i==a.dataset.i);if(!b)return;const k=a.dataset.a;
+ if(k=='w')b.w.push(Date.now());else if(k=='h')b.done=true;else if(k=='r'){b.p=Date.now();b.w=[];b.done=false}
+ else if(k=='d'){if(a.dataset.c){S.b=S.b.filter(x=>x!==b)}else{a.dataset.c=1;a.textContent='¿Eliminar?';return}}
+ sv();tick()};
+now();tick();setInterval(tick,1000);
+})();
+// ===== Semillas =====
+const n=i=>Math.max(0,parseFloat(g(i).value)||0),f=x=>x.toLocaleString('es-MX');
+function put(id,label,v){const e=g(id);e.className='out '+(v<0?'neg':'pos');e.innerHTML='<span>'+label+(v<0?' (FALTAN)':'')+'</span><b>'+(v>0?'+':'')+f(v)+'</b>'}
+function calc(){
+ const c=Math.max(1,n('chars')),P=156*c;
+ g('plots').textContent=f(P)+' parcelas · reserva replantar Dulce/Amarga: '+f(P)+' Muy + '+f(P)+' simples · Zanamas: '+f(P)+' simples';
+ const exM=n('pm')-P,res=Math.max(0,468*c-2*Math.max(0,exM));
+ put('po1','# Simple sobrante',n('ps')-res);put('po2','# Muy sobrante',exM);
+ g('pnote').textContent='Reserva de simples para replantar: '+f(res)+' (3 por parcela = '+f(468*c)+', menos 2 por cada Muy que sobra). Necesitas '+f(P)+' Muy para las Zanamas.';
+ [['d','ds','dm'],['a','as','am']].forEach(([k,s,m])=>{put(k+'o1','# Simple sobrante',n(s)-2*P);put(k+'o2','# Muy sobrante',n(m)-P)});
+ g('dnote').textContent='Simples: se restan '+f(P)+' para replantar y '+f(P)+' para las Zanamas. Muy: se restan '+f(P)+' para replantar.';
+}
+const CK=['chars','ps','pm','ds','dm','as','am'];
+if(lsOk){try{const o=JSON.parse(localStorage.getItem('zt_calc')||'{}');CK.forEach(k=>{if(o[k]!==undefined)g(k).value=o[k]})}catch(e){}}
+function saveCalc(){if(!lsOk)return;const o={};CK.forEach(k=>o[k]=g(k).value);try{localStorage.setItem('zt_calc',JSON.stringify(o));st('Guardado '+new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}))}catch(e){st('No se pudo guardar')}}
+CK.forEach(k=>g(k).addEventListener('input',()=>{calc();saveCalc()}));calc();
+if(!lsOk){st('⚠️ Sin almacenamiento local');g('bknote').textContent='Este navegador bloquea localStorage: nada se guarda solo. Usa Exportar respaldo para no perder datos.'}else st('✅ Guardado automático activo');
+// ===== Respaldo =====
+g('bkx').onclick=()=>{const d={app:'zanama-tracker',v:1,zt:lsOk?localStorage.getItem('zt'):null,calc:lsOk?localStorage.getItem('zt_calc'):null};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='zanama-respaldo-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();st('Respaldo descargado')};
+g('bki').onclick=()=>g('bkf').click();
+g('bkf').onchange=e=>{const fl=e.target&&e.target.files&&e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=='zanama-tracker')throw 0;if(d.zt)localStorage.setItem('zt',d.zt);if(d.calc)localStorage.setItem('zt_calc',d.calc);st('Importado, recargando…');setTimeout(()=>location.reload(),400)}catch(x){st('⚠️ Archivo no válido o sin almacenamiento')}};r.readAsText(fl)};
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+</script></body></html>
