@@ -63,10 +63,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
 <div class="panel" id="ps_">
 <div class="card"><label class="field">Personajes (156 parcelas c/u)<input type="number" id="chars" min="1" value="1"></label><p class="muted" id="plots"></p></div>
-<div class="card" id="picante"><h2><span class="tag t-p">Picante</span> Muy Picantes y Picantes</h2>
-<div class="row5"><label class="field"># Simples<input type="number" id="ps" value="495" min="0"></label><label class="field"># Muy<input type="number" id="pm" value="223" min="0"></label>
+<div class="card" id="picante"><h2><span class="tag t-p">Picante</span> Semillas picantes</h2>
+<div class="row5"><label class="field"># Simples<input type="number" id="ps" value="495" min="0"></label>
 <div class="out" id="po1"></div></div>
-<p class="muted">Las Muy Picantes no se venden: todas se guardan para las Zanamas. Solo sobra el picante simple.</p></div>
+<p class="muted">Reserva 3 picantes simples por parcela para replantar. Las Muy Picantes que coseches se guardan todas para las Zanamas.</p></div>
 <div class="card" id="dulamar"><h2><span class="tag t-d">Dulce</span> <span class="tag t-a">Amarga</span> Muy y simples</h2>
 <h3><span class="tag t-d">Dulce</span></h3><div class="row5"><label class="field"># Simples<input type="number" id="ds" value="487" min="0"></label><label class="field"># Muy<input type="number" id="dm" value="218" min="0"></label><div class="out" id="do1"></div><div class="out" id="do2"></div></div>
 <h3><span class="tag t-a">Amarga</span></h3><div class="row5"><label class="field"># Simples<input type="number" id="as" value="487" min="0"></label><label class="field"># Muy<input type="number" id="am" value="218" min="0"></label><div class="out" id="ao1"></div><div class="out" id="ao2"></div></div>
@@ -132,7 +132,7 @@ function calc(){
  [['d','ds','dm'],['a','as','am']].forEach(([k,s,m])=>{put(k+'o1','# Simple sobrante',n(s)-2*P);put(k+'o2','# Muy sobrante',n(m)-P)});
  g('dnote').textContent='Simples: se restan '+f(P)+' para replantar y '+f(P)+' para las Zanamas. Muy: se restan '+f(P)+' para replantar.';
 }
-const CK=['chars','ps','pm','ds','dm','as','am'];
+const CK=['chars','ps','ds','dm','as','am'];
 if(lsOk){try{const o=JSON.parse(localStorage.getItem('zt_calc')||'{}');CK.forEach(k=>{if(o[k]!==undefined)g(k).value=o[k]})}catch(e){}}
 function saveCalc(){if(!lsOk)return;const o={};CK.forEach(k=>o[k]=g(k).value);try{localStorage.setItem('zt_calc',JSON.stringify(o));st('Guardado '+new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}))}catch(e){st('No se pudo guardar')}}
 CK.forEach(k=>g(k).addEventListener('input',()=>{calc();saveCalc()}));calc();
