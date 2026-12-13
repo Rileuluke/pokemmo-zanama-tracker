@@ -65,7 +65,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div class="card"><label class="field">Personajes (156 parcelas c/u)<input type="number" id="chars" min="1" value="1"></label><p class="muted" id="plots"></p></div>
 <div class="card" id="picante"><h2><span class="tag t-p">Picante</span> Muy Picantes y Picantes</h2>
 <div class="row5"><label class="field"># Simples<input type="number" id="ps" value="495" min="0"></label><label class="field"># Muy<input type="number" id="pm" value="223" min="0"></label>
-<div class="out" id="po1"></div><div class="out" id="po2"></div></div><p class="muted" id="pnote"></p></div>
+<div class="out" id="po1"></div></div>
+<p class="muted">Las Muy Picantes no se venden: todas se guardan para las Zanamas. Solo sobra el picante simple.</p></div>
 <div class="card" id="dulamar"><h2><span class="tag t-d">Dulce</span> <span class="tag t-a">Amarga</span> Muy y simples</h2>
 <h3><span class="tag t-d">Dulce</span></h3><div class="row5"><label class="field"># Simples<input type="number" id="ds" value="487" min="0"></label><label class="field"># Muy<input type="number" id="dm" value="218" min="0"></label><div class="out" id="do1"></div><div class="out" id="do2"></div></div>
 <h3><span class="tag t-a">Amarga</span></h3><div class="row5"><label class="field"># Simples<input type="number" id="as" value="487" min="0"></label><label class="field"># Muy<input type="number" id="am" value="218" min="0"></label><div class="out" id="ao1"></div><div class="out" id="ao2"></div></div>
@@ -127,9 +128,7 @@ function put(id,label,v){const e=g(id);e.className='out '+(v<0?'neg':'pos');e.in
 function calc(){
  const c=Math.max(1,n('chars')),P=156*c;
  g('plots').textContent=f(P)+' parcelas · reserva replantar Dulce/Amarga: '+f(P)+' Muy + '+f(P)+' simples · Zanamas: '+f(P)+' simples';
- const exM=n('pm')-P,res=Math.max(0,468*c-2*Math.max(0,exM));
- put('po1','# Simple sobrante',n('ps')-res);put('po2','# Muy sobrante',exM);
- g('pnote').textContent='Reserva de simples para replantar: '+f(res)+' (3 por parcela = '+f(468*c)+', menos 2 por cada Muy que sobra). Necesitas '+f(P)+' Muy para las Zanamas.';
+ put('po1','# Simple sobrante',n('ps')-468*c);
  [['d','ds','dm'],['a','as','am']].forEach(([k,s,m])=>{put(k+'o1','# Simple sobrante',n(s)-2*P);put(k+'o2','# Muy sobrante',n(m)-P)});
  g('dnote').textContent='Simples: se restan '+f(P)+' para replantar y '+f(P)+' para las Zanamas. Muy: se restan '+f(P)+' para replantar.';
 }
